@@ -13,21 +13,27 @@ public class IndexModel : PageModel
         _context = context;
     }
 
-    public IList<Book> Book { get; set; } = default!;   // folosit doar pentru numele coloanelor
-    public BookData BookD { get; set; } = default!;      // datele afișate
+    public IList<Book> Book { get; set; } = default!;
+    public BookData BookD { get; set; } = default!;
     public int BookID { get; set; }
     public int CategoryID { get; set; }
 
-    public async Task OnGetAsync(int? id, int? categoryID)
+    // ce sortare va face următorul click pe fiecare coloană
+    public string TitleSort { get; set; }
+    public string AuthorSort { get; set; }
+
+    public async Task OnGetAsync(int? id, int? categoryID, string sortOrder)
     {
         BookD = new BookData();
 
+        TitleSort = String.IsNullOrEmpty(sortOrder) ? "title_desc" : "";
+        AuthorSort = sortOrder == "author" ? "author_desc" : "author";
+
         BookD.Books = await _context.Book
-            .Include(b => b.Publisher)
             .Include(b => b.Author)
+            .Include(b => b.Publisher)
             .Include(b => b.BookCategories).ThenInclude(b => b.Category)
             .AsNoTracking()
-            .OrderBy(b => b.Title)                 // sortare după titlu
             .ToListAsync();
 
         if (id != null)
@@ -35,6 +41,22 @@ public class IndexModel : PageModel
             BookID = id.Value;
             Book book = BookD.Books.Where(i => i.ID == id.Value).Single();
             BookD.Categories = book.BookCategories.Select(s => s.Category);
+        }
+
+        switch (sortOrder)
+        {
+            case "title_desc":
+                BookD.Books = BookD.Books.OrderByDescending(s => s.Title);
+                break;
+            case "author_desc":
+                BookD.Books = BookD.Books.OrderByDescending(s => s.Author != null ? s.Author.FullName : "");
+                break;
+            case "author":
+                BookD.Books = BookD.Books.OrderBy(s => s.Author != null ? s.Author.FullName : "");
+                break;
+            default:
+                BookD.Books = BookD.Books.OrderBy(s => s.Title);
+                break;
         }
     }
 }
