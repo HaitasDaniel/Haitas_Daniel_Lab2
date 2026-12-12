@@ -21,8 +21,9 @@ public class IndexModel : PageModel
     // ce sortare va face următorul click pe fiecare coloană
     public string TitleSort { get; set; }
     public string AuthorSort { get; set; }
+    public string CurrentFilter { get; set; }   // ce s-a căutat, ca să rămână scris în căsuță
 
-    public async Task OnGetAsync(int? id, int? categoryID, string sortOrder)
+    public async Task OnGetAsync(int? id, int? categoryID, string sortOrder, string searchString)
     {
         BookD = new BookData();
 
@@ -35,7 +36,16 @@ public class IndexModel : PageModel
             .Include(b => b.BookCategories).ThenInclude(b => b.Category)
             .AsNoTracking()
             .ToListAsync();
+        CurrentFilter = searchString;
 
+        if (!String.IsNullOrEmpty(searchString))
+        {
+            BookD.Books = BookD.Books.Where(s =>
+                s.Title.Contains(searchString, StringComparison.OrdinalIgnoreCase)
+                || (s.Author != null &&
+                    (s.Author.FirstName.Contains(searchString, StringComparison.OrdinalIgnoreCase)
+                     || s.Author.LastName.Contains(searchString, StringComparison.OrdinalIgnoreCase))));
+        }
         if (id != null)
         {
             BookID = id.Value;
