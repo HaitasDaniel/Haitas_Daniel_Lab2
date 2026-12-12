@@ -5,4 +5,6 @@ public class Haitas_Daniel_Lab2Context(DbContextOptions<Haitas_Daniel_Lab2Contex
     public DbSet<Haitas_Daniel_Lab2.Models.Book> Book { get; set; } = default!;
     public DbSet<Haitas_Daniel_Lab2.Models.Publisher> Publisher { get; set; } = default!;
     public DbSet<Haitas_Daniel_Lab2.Models.Author> Author { get; set; } = default!;
+    public DbSet<Haitas_Daniel_Lab2.Models.Category> Category { get; set; } = default!;
+    public DbSet<Haitas_Daniel_Lab2.Models.BookCategory> BookCategory { get; set; } = default!;
 }
