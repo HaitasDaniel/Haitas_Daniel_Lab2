@@ -1,12 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 using Haitas_Daniel_Lab2.Models;
 
 namespace Haitas_Daniel_Lab2.Pages.BookPages;
 
-public class CreateModel : PageModel
+public class CreateModel : BookCategoriesPageModel
 {
     private readonly Haitas_Daniel_Lab2Context _context;
 
@@ -15,36 +13,52 @@ public class CreateModel : PageModel
         _context = context;
     }
 
+    // La deschiderea paginii: formular gol + checkbox-uri nebifate
     public IActionResult OnGet()
     {
         PopulateLists();
+
+        var book = new Book();
+        book.BookCategories = new List<BookCategory>();
+        PopulateAssignedCategoryData(_context, book);
+
         return Page();
     }
 
     [BindProperty]
     public Book Book { get; set; } = default!;
 
-    // To protect from overposting attacks, see https://aka.ms/RazorPagesCRUD.
-    public async Task<IActionResult> OnPostAsync()
+    // La apăsarea butonului Create
+    public async Task<IActionResult> OnPostAsync(string[] selectedCategories)
     {
+        // transformă fiecare categorie bifată într-o legătură BookCategory
+        var bookCategories = new List<BookCategory>();
+        if (selectedCategories != null)
+        {
+            foreach (var cat in selectedCategories)
+            {
+                bookCategories.Add(new BookCategory { CategoryID = int.Parse(cat) });
+            }
+        }
+        Book.BookCategories = bookCategories;
+
         if (!ModelState.IsValid)
         {
             PopulateLists();
+            PopulateAssignedCategoryData(_context, Book);
             return Page();
         }
 
         _context.Book.Add(Book);
         await _context.SaveChangesAsync();
-
         return RedirectToPage("./Index");
     }
 
-    // umple listele derulante (dropdown) cu edituri si autori
     private void PopulateLists()
     {
-        ViewData["PublisherID"] = new SelectList(_context.Set<Publisher>(), "ID", "PublisherName");
+        ViewData["PublisherID"] = new SelectList(_context.Publisher, "ID", "PublisherName");
         ViewData["AuthorID"] = new SelectList(
-            _context.Set<Author>().Select(a => new { a.ID, FullName = a.FirstName + " " + a.LastName }),
+            _context.Author.Select(a => new { a.ID, FullName = a.FirstName + " " + a.LastName }),
             "ID", "FullName");
     }
 }
