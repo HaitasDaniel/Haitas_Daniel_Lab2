@@ -1,6 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Haitas_Daniel_Lab2.Models;
 
@@ -15,13 +13,28 @@ public class IndexModel : PageModel
         _context = context;
     }
 
-    public IList<Book> Book { get; set; } = default!;
+    public IList<Book> Book { get; set; } = default!;   // folosit doar pentru numele coloanelor
+    public BookData BookD { get; set; } = default!;      // datele afișate
+    public int BookID { get; set; }
+    public int CategoryID { get; set; }
 
-    public async Task OnGetAsync()
+    public async Task OnGetAsync(int? id, int? categoryID)
     {
-        Book = await _context.Book
+        BookD = new BookData();
+
+        BookD.Books = await _context.Book
             .Include(b => b.Publisher)
             .Include(b => b.Author)
+            .Include(b => b.BookCategories).ThenInclude(b => b.Category)
+            .AsNoTracking()
+            .OrderBy(b => b.Title)                 // sortare după titlu
             .ToListAsync();
+
+        if (id != null)
+        {
+            BookID = id.Value;
+            Book book = BookD.Books.Where(i => i.ID == id.Value).Single();
+            BookD.Categories = book.BookCategories.Select(s => s.Category);
+        }
     }
 }
