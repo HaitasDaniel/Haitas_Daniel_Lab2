@@ -1,7 +1,7 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Haitas_Daniel_Lab2.Models;
+using Haitas_Daniel_Lab2.ViewModels;
 
 namespace Haitas_Daniel_Lab2.Pages.CategoryPages;
 
@@ -14,10 +14,30 @@ public class IndexModel : PageModel
         _context = context;
     }
 
-    public IList<Category> Category { get; set; } = default!;
+    public IList<Category> Category { get; set; } = default!;   // doar pentru numele coloanei
 
-    public async Task OnGetAsync()
+    public CategoryIndexData CategoryData { get; set; } = default!;
+    public int CategoryID { get; set; }
+
+    public async Task OnGetAsync(int? id)
     {
-        Category = await _context.Category.ToListAsync();
+        CategoryData = new CategoryIndexData();
+
+        // categoriile -> legăturile lor -> cartea din fiecare legătură -> autorul cărții
+        CategoryData.Categories = await _context.Category
+            .Include(c => c.BookCategories)
+                .ThenInclude(bc => bc.Book)
+                    .ThenInclude(b => b.Author)
+            .OrderBy(c => c.CategoryName)
+            .ToListAsync();
+
+        // dacă s-a apăsat „Select” la o categorie
+        if (id != null)
+        {
+            CategoryID = id.Value;
+            Category category = CategoryData.Categories
+                .Where(c => c.ID == id.Value).Single();
+            CategoryData.BookCategories = category.BookCategories;
+        }
     }
 }
