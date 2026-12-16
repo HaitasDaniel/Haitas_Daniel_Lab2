@@ -26,6 +26,7 @@ public class DetailsModel : PageModel
 
         var borrowing = await _context.Borrowing
             .Include(b => b.Book)
+                .ThenInclude(b => b.Author)
             .Include(b => b.Member).FirstOrDefaultAsync(m => m.ID == id);
         if (borrowing is null)
         {
