@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <Folder Include="Pages\CategoryPages\" />
+    <Folder Include="Pages\Members\" />
   </ItemGroup>
 
 </Project>
